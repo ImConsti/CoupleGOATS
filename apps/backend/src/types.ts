@@ -13,6 +13,7 @@ import type {
   updateAnimalProfileSchema,
   animalSortFields,
   sortOrders,
+  updateUserSchema,
 } from "./validation/schemas.js";
 
 
@@ -168,3 +169,5 @@ export type User = Omit<
   InferSelectModel<typeof users>,
   "picture" | "passwordHash"
 >;
+
+export type UpdateUserInput = z.infer<typeof updateUserSchema>;

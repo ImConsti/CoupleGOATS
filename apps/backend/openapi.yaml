@@ -135,6 +135,39 @@ paths:
           $ref: "#/components/responses/NotFound"
       security:
         - bearerAuth: []
+    patch:
+      tags:
+        - Users
+      summary: Eigenes Nutzerprofil bearbeiten
+      description:
+        Nur für Konten mit der Rolle user oder admin. Die Nutzer-ID wird aus dem Bearer-Token
+        gelesen. Mindestens ein Feld ist erforderlich. Passwort, Admin-Status und Bild lassen
+        sich hier nicht ändern.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: Aktualisiert
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+      security:
+        - bearerAuth: []
   /shelters/me/animals:
     get:
       tags:
@@ -297,6 +330,8 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+      security:
+        - bearerAuth: []
 
   /shelters/me/animals/{animalId}/tags:
     put:
@@ -729,6 +764,36 @@ components:
         updatedAt:
           type: string
           format: date-time
+    UserUpdate:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+          format: email
+        streetAddress:
+          type: string
+        postalCode:
+          type: string
+          pattern: ^[0-9]{5}$
+        city:
+          type: string
+        houseType:
+          type: string
+          enum:
+            - apartment
+            - house
+        hasGarden:
+          type: boolean
+        hasChildren:
+          type: boolean
+        roamingPossible:
+          type: boolean
     Species:
       type: object
       required:
