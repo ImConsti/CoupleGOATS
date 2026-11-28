@@ -3,7 +3,7 @@ import { users } from "../db/schema.js";
 import { mapDatabaseError } from "../errors/map-database-error.js";
 import { DatabaseError } from "../errors/errors.js";
 
-export async function getUserByEmail(
+export async function findUserByEmail(
   email: string,
 ): Promise<{ id: string; passwordHash: string; isAdmin: boolean } | undefined> {
   try {

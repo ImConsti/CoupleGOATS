@@ -3,7 +3,7 @@ import { animalShelters } from "../db/schema.js";
 import { mapDatabaseError } from "../errors/map-database-error.js";
 import { DatabaseError } from "../errors/errors.js";
 
-export async function getShelterByEmail(
+export async function findShelterByEmail(
   email: string,
 ): Promise<{ id: string; passwordHash: string } | undefined> {
   try {
