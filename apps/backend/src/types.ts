@@ -2,9 +2,16 @@ import type { Request } from "express";
 import type { InferSelectModel } from "drizzle-orm";
 import type { z } from "zod";
 import type { db } from "./db/db.js";
-import type { animals, breeds, species, tags } from "./db/schema.js";
+import type {
+  animals,
+  animalShelters,
+  breeds,
+  species,
+  tags,
+} from "./db/schema.js";
 import type {
   createAnimalShelterSchema,
+  updateAnimalShelterSchema,
   createAnimalProfileSchema,
   loginSchema,
   registerUserSchema,
@@ -163,3 +170,9 @@ export type Paginated<T> = {
   items: T[];
   meta: PaginationMeta;
 }
+export type Shelter = Omit<
+  InferSelectModel<typeof animalShelters>,
+  "passwordHash"
+>;
+
+export type UpdateShelterInput = z.infer<typeof updateAnimalShelterSchema>;

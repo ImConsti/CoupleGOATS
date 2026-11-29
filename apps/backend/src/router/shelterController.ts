@@ -12,6 +12,7 @@ import {
   listShelterAnimalsQuerySchema,
   replaceAnimalTagsSchema,
   updateAnimalProfileSchema,
+  updateAnimalShelterSchema,
 } from "../validation/schemas.js";
 import {
   createAnimalProfile,
@@ -21,8 +22,40 @@ import {
   replaceAnimalTags,
   updateAnimalProfile,
 } from "../services/animalProfileService.js";
+import { getShelterById, updateShelter } from "../services/shelterService.js";
 
 export const router = express.Router({ mergeParams: true });
+
+router.get(
+  "/me",
+  authenticationHandler,
+  checkExactRole("shelter"),
+  async (req: AuthRequest, res: Response, next: NextFunction) => {
+    try {
+      const auth = getAuth(req);
+      const shelter = await getShelterById(auth.sub);
+      res.status(200).json(shelter);
+    } catch (error: unknown) {
+      next(error);
+    }
+  },
+);
+
+router.patch(
+  "/me",
+  authenticationHandler,
+  checkExactRole("shelter"),
+  async (req: AuthRequest, res: Response, next: NextFunction) => {
+    try {
+      const auth = getAuth(req);
+      const request = zodValidation(updateAnimalShelterSchema, req.body);
+      const updatedShelter = await updateShelter(auth.sub, request);
+      res.status(200).json(updatedShelter);
+    } catch (error: unknown) {
+      next(error);
+    }
+  },
+);
 
 router.get(
   "/me/animals",
