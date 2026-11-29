@@ -1,7 +1,7 @@
-import { createUser, getUserByEmail } from "../repositories/userRepository.js";
+import { createUser, findUserByEmail } from "../repositories/userRepository.js";
 import { AuthenticationError, InternalServerError } from "../errors/errors.js";
 import { hashPassword, verifyPassword } from "../utils/bcrypt.js";
-import { createShelter, getShelterByEmail } from "../repositories/shelterRepository.js";
+import { createShelter, findShelterByEmail } from "../repositories/shelterRepository.js";
 import { generateToken } from "../utils/jwt.js";
 import type {
   Account,
@@ -54,7 +54,7 @@ export async function login(
 async function getAccount(email: string, role: LoginInput["role"]): Promise<Account> {
   switch (role) {
     case "user": {
-      const user = await getUserByEmail(email);
+      const user = await findUserByEmail(email);
       if (!user) {
         throw new AuthenticationError("Invalid credentials");
       }
@@ -65,7 +65,7 @@ async function getAccount(email: string, role: LoginInput["role"]): Promise<Acco
       };
     }
     case "shelter": {
-      const shelter = await getShelterByEmail(email);
+      const shelter = await findShelterByEmail(email);
       if (!shelter) {
         throw new AuthenticationError("Invalid credentials");
       }
