@@ -10,6 +10,7 @@ servers:
 tags:
   - name: Auth
   - name: Users
+  - name: Shelters
   - name: Shelter Animals
   - name: Master Data
 paths:
@@ -156,6 +157,62 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UserProfile"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+      security:
+        - bearerAuth: []
+  /shelters/me:
+    get:
+      tags:
+        - Shelters
+      summary: Eigenes Tierheimprofil laden
+      description:
+        Nur für Konten mit der Rolle shelter. Die Tierheim-ID wird aus dem Bearer-Token
+        gelesen.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShelterProfile"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+      security:
+        - bearerAuth: []
+    patch:
+      tags:
+        - Shelters
+      summary: Eigenes Tierheimprofil bearbeiten
+      description:
+        Nur für Konten mit der Rolle shelter. Die Tierheim-ID wird aus dem Bearer-Token
+        gelesen. Mindestens ein Feld ist erforderlich. Das Passwort lässt sich hier nicht
+        ändern.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShelterUpdate"
+      responses:
+        "200":
+          description: Aktualisiert
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShelterProfile"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -794,6 +851,56 @@ components:
           type: boolean
         roamingPossible:
           type: boolean
+    ShelterProfile:
+      type: object
+      required:
+        - id
+        - name
+        - email
+        - streetAddress
+        - postalCode
+        - city
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        streetAddress:
+          type: string
+        postalCode:
+          type: string
+          pattern: ^[0-9]{5}$
+        city:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ShelterUpdate:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        streetAddress:
+          type: string
+        postalCode:
+          type: string
+          pattern: ^[0-9]{5}$
+        city:
+          type: string
     Species:
       type: object
       required:

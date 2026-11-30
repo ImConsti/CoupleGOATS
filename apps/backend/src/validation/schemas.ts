@@ -52,7 +52,15 @@ export const createAnimalShelterSchema = z.object({
   city: z.string(),
 });
 
-export const updateAnimalShelterSchema = createAnimalShelterSchema.partial();
+export const updateAnimalShelterSchema = createAnimalShelterSchema
+  .partial()
+  .omit({
+    password: true,
+  })
+  .strict()
+  .refine((d) => Object.keys(d).length > 0, {
+    message: "At least one field must be provided",
+  });
 
 const animalProfileFields = {
   name: z.string().trim().min(1).max(100),
