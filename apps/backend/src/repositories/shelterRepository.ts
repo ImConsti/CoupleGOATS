@@ -5,7 +5,7 @@ import { DatabaseError } from "../errors/errors.js";
 import type { Shelter, UpdateShelterInput } from "../types.js";
 import { eq } from "drizzle-orm";
 
-export async function getShelterByEmail(
+export async function findShelterByEmail(
   email: string,
 ): Promise<{ id: string; passwordHash: string } | undefined> {
   try {

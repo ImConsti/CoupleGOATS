@@ -8,6 +8,7 @@ import type {
   breeds,
   species,
   tags,
+  users,
 } from "./db/schema.js";
 import type {
   createAnimalShelterSchema,
@@ -20,6 +21,7 @@ import type {
   updateAnimalProfileSchema,
   animalSortFields,
   sortOrders,
+  updateUserSchema,
 } from "./validation/schemas.js";
 
 
@@ -164,12 +166,20 @@ export type PaginationMeta = {
   page: number;
   limit: number;
   total: number;
-}
+};
 
 export type Paginated<T> = {
   items: T[];
   meta: PaginationMeta;
-}
+};
+
+export type User = Omit<
+  InferSelectModel<typeof users>,
+  "picture" | "passwordHash"
+>;
+
+export type UpdateUserInput = z.infer<typeof updateUserSchema>;
+
 export type Shelter = Omit<
   InferSelectModel<typeof animalShelters>,
   "passwordHash"

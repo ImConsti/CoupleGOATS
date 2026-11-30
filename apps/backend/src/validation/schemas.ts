@@ -174,7 +174,17 @@ export const createUserSchema = z.object({
   roamingPossible: z.boolean(),
 });
 
-export const updateUserSchema = createUserSchema.partial();
+export const updateUserSchema = createUserSchema
+  .partial()
+  .omit({
+    password: true,
+    isAdmin: true,
+    picture: true,
+  })
+  .strict()
+  .refine((d) => Object.keys(d).length > 0, {
+    message: "At least one field must be provided",
+  });
 
 export const registerUserSchema = createUserSchema.omit({
   isAdmin: true,

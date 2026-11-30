@@ -12,6 +12,7 @@ import { router as authRouter } from "./router/authController.js";
 import { router as tagsRouter } from "./router/tagsController.js";
 import { router as speciesRouter } from "./router/speciesController.js";
 import { router as sheltersRouter } from "./router/shelterController.js";
+import { router as usersRouter } from "./router/userController.js";
 
 async function runMigration() {
     const db = drizzle({
@@ -52,6 +53,7 @@ app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/tags", tagsRouter);
 app.use("/api/v1/species", speciesRouter);
 app.use("/api/v1/shelters", sheltersRouter);
+app.use("/api/v1/users", usersRouter);
 
 app.use(routeNotFoundHandler);
 app.use(errorHandler);
