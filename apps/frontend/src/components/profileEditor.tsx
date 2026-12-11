@@ -3,6 +3,8 @@
 import "./profileEditor.css";
 import {useEffect, useRef, useState} from "react";
 import Link from "next/link";
+import {useRouter} from "next/navigation";
+import {homePathForRole} from "@/lib/auth";
 import ProfileForm, {PROFILE_FORM_ID} from "@/components/profileForm";
 import {ApiError} from "@/lib/shelterAnimals";
 import {
@@ -52,6 +54,7 @@ function formatMemberSince(iso: string | undefined): string | null {
 }
 
 export default function ProfileEditor({role}: {role: ProfileRole}) {
+    const router = useRouter();
     const [initial, setInitial] = useState<ProfileFormValues | null>(null);
     const [values, setValues] = useState<ProfileFormValues | null>(null);
     const [createdAt, setCreatedAt] = useState<string>();
@@ -94,6 +97,10 @@ export default function ProfileEditor({role}: {role: ProfileRole}) {
     function handleChange(next: ProfileFormValues) {
         setValues(next);
         setIsSaved(false);
+    }
+
+    function handleCancel() {
+        router.push(homePathForRole(role));
     }
 
     function handleReset() {
@@ -164,7 +171,7 @@ export default function ProfileEditor({role}: {role: ProfileRole}) {
                     <button
                         type="submit"
                         form={PROFILE_FORM_ID}
-                        className="profileEditorHeaderButton"
+                        className={isDirty ? "profileEditorHeaderButton" : "profileEditorHeaderButton profileEditorHeaderButtonIdle"}
                         disabled={isSubmitting || !isDirty}
                     >
                         {isSubmitting ? "Wird gespeichert…" : "Änderungen speichern"}
@@ -199,6 +206,7 @@ export default function ProfileEditor({role}: {role: ProfileRole}) {
                     onChange={handleChange}
                     onSubmit={handleSubmit}
                     onReset={handleReset}
+                    onCancel={handleCancel}
                     errors={errors}
                     isSubmitting={isSubmitting}
                     isDirty={isDirty}

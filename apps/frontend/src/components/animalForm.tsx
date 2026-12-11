@@ -23,6 +23,8 @@ type AnimalFormProps = {
     onChange: (values: AnimalFormValues) => void;
     onSubmit: () => void;
     onCancel: () => void;
+    onDiscard?: () => void;
+    isDirty?: boolean;
     species: Species[];
     breeds: Breed[];
     tagGroups: TagGroup[];
@@ -40,6 +42,8 @@ export default function AnimalForm({
     onChange,
     onSubmit,
     onCancel,
+    onDiscard,
+    isDirty,
     species,
     breeds,
     tagGroups,
@@ -74,7 +78,11 @@ export default function AnimalForm({
         if (!isSubmitting) onSubmit();
     }
 
-    const breedDisabled = !values.speciesId || isLoadingBreeds || isSubmitting;
+    const tracksChanges = isDirty !== undefined;
+    const isUnchanged = tracksChanges && !isDirty;
+    const showDiscard = tracksChanges && isDirty === true && onDiscard !== undefined;
+
+    const breedDisabled =!values.speciesId || isLoadingBreeds || isSubmitting;
     const breedPlaceholder = !values.speciesId
         ? "Zuerst Tierart wählen"
         : isLoadingBreeds
@@ -238,10 +246,19 @@ export default function AnimalForm({
             </section>
 
             <div className="animalFormActions">
-                <button type="button" className="animalFormButtonSecondary" onClick={onCancel} disabled={isSubmitting}>
-                    Abbrechen
+                <button
+                    type="button"
+                    className="animalFormButtonSecondary"
+                    onClick={() => (showDiscard ? onDiscard?.() : onCancel())}
+                    disabled={isSubmitting}
+                >
+                    {showDiscard ? "Änderungen verwerfen" : "Abbrechen"}
                 </button>
-                <button type="submit" className="animalFormButtonPrimary" disabled={isSubmitting}>
+                <button
+                    type="submit"
+                    className={isUnchanged ? "animalFormButtonPrimary animalFormButtonPrimaryIdle" : "animalFormButtonPrimary"}
+                    disabled={isSubmitting || isUnchanged}
+                >
                     {isSubmitting ? "Wird gespeichert…" : submitLabel}
                 </button>
             </div>

@@ -100,6 +100,10 @@
     disabled:opacity-60 disabled:cursor-not-allowed;
 }
 
+.animalFormButtonPrimaryIdle {
+    @apply bg-gray-200 text-gray-500 shadow-none hover:bg-gray-200 disabled:opacity-100;
+}
+
 .animalFormButtonSecondary {
     @apply cursor-pointer inline-flex items-center justify-center h-11 px-6 rounded-xl bg-white border border-gray-200 text-gray-800 font-semibold
     hover:bg-gray-50 transition-colors

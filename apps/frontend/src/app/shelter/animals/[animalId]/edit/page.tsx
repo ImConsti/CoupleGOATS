@@ -39,6 +39,20 @@ function errorKindOf(error: unknown): ErrorKind {
     return "failed";
 }
 
+function normalizeForCompare(values: AnimalFormValues) {
+    return {
+        ...values,
+        name: values.name.trim(),
+        description: values.description.trim(),
+        birthYear: values.birthYear.trim(),
+        tagIds: [...values.tagIds].sort(),
+    };
+}
+
+function hasAnimalChanges(initial: AnimalFormValues, current: AnimalFormValues): boolean {
+    return JSON.stringify(normalizeForCompare(initial)) !== JSON.stringify(normalizeForCompare(current));
+}
+
 const ERROR_TEXTS: Record<ErrorKind, string> = {
     unauthorized: "Deine Sitzung ist abgelaufen oder du hast keine Berechtigung. Bitte melde dich erneut an.",
     notFound: "Dieses Tierprofil existiert nicht (mehr) oder gehört nicht zu deinem Tierheim.",
@@ -144,7 +158,16 @@ export default function EditAnimalPage() {
         router.push(ANIMALS_PATH);
     }
 
+    function handleDiscard() {
+        if (!animal) return;
+        const speciesChanged = values?.speciesId !== animal.species.id;
+        setValues(animalToFormValues(animal));
+        setErrors({});
+        if (speciesChanged) void loadBreeds(animal.species.id);
+    }
+
     const canSubmit = loadState === "ready" && species.length > 0;
+    const isDirty = canSubmit && animal !== null && values !== null && hasAnimalChanges(animalToFormValues(animal), values);
 
     return (
         <main>
@@ -174,8 +197,8 @@ export default function EditAnimalPage() {
                         <button
                             type="submit"
                             form={ANIMAL_FORM_ID}
-                            className="editAnimalHeaderButton"
-                            disabled={isSubmitting || !canSubmit}
+                            className={isDirty ? "editAnimalHeaderButton" : "editAnimalHeaderButton editAnimalHeaderButtonIdle"}
+                            disabled={isSubmitting || !isDirty}
                         >
                             {isSubmitting ? "Wird gespeichert…" : "Änderungen speichern"}
                         </button>
@@ -210,6 +233,8 @@ export default function EditAnimalPage() {
                         onChange={setValues}
                         onSubmit={handleSubmit}
                         onCancel={handleCancel}
+                        onDiscard={handleDiscard}
+                        isDirty={isDirty}
                         species={species}
                         breeds={breeds}
                         tagGroups={tagGroups}

@@ -20,6 +20,7 @@ type ProfileFormProps = {
     onChange: (values: ProfileFormValues) => void;
     onSubmit: () => void;
     onReset: () => void;
+    onCancel: () => void;
     errors?: ProfileFormErrors;
     isSubmitting?: boolean;
     isDirty?: boolean;
@@ -32,6 +33,7 @@ export default function ProfileForm({
     onChange,
     onSubmit,
     onReset,
+    onCancel,
     errors = {},
     isSubmitting = false,
     isDirty = false,
@@ -203,10 +205,14 @@ export default function ProfileForm({
             )}
 
             <div className="profileFormActions">
-                <button type="button" className="profileFormButtonSecondary" onClick={onReset} disabled={isSubmitting || !isDirty}>
-                    Änderungen verwerfen
+                <button type="button" className="profileFormButtonSecondary" onClick={isDirty ? onReset : onCancel} disabled={isSubmitting}>
+                    {isDirty ? "Änderungen verwerfen" : "Abbrechen"}
                 </button>
-                <button type="submit" className="profileFormButtonPrimary" disabled={isSubmitting || !isDirty}>
+                <button
+                    type="submit"
+                    className={isDirty ? "profileFormButtonPrimary" : "profileFormButtonPrimary profileFormButtonPrimaryIdle"}
+                    disabled={isSubmitting || !isDirty}
+                >
                     {isSubmitting ? "Wird gespeichert…" : "Änderungen speichern"}
                 </button>
             </div>
